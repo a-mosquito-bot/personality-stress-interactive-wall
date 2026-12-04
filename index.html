@@ -68,7 +68,7 @@
   }
   header p { margin: 0; color: var(--ink-2); font-size: 15.5px; }
 
-  /* 步骤进度（桌面） */
+  /* 步骤进度 */
   .steps {
     display: flex; align-items: center; justify-content: center;
     margin: 22px auto 0; max-width: 440px; padding: 0 20px;
@@ -101,9 +101,10 @@
   }
   .step.done .line::after { transform: scaleX(1); }
 
-  /* ---------- 流 / 连线（桌面） ---------- */
+  /* ---------- 流 / 连线 ---------- */
   .scroll {
     overflow-x: auto; overflow-y: visible;
+    -webkit-overflow-scrolling: touch;
     padding: 26px 20px 8px;
     scrollbar-width: thin; scrollbar-color: var(--link) transparent;
   }
@@ -132,7 +133,7 @@
   svg#links path.final.dash { stroke-dasharray: 7 7; animation: dash .8s linear infinite; }
   @keyframes dash { to { stroke-dashoffset: -14; } }
 
-  /* ---------- 列 & 选项（桌面） ---------- */
+  /* ---------- 列 & 选项 ---------- */
   .col { position: relative; z-index: 1; display: flex; flex-direction: column; width: 224px;
     animation: rise .55s var(--ease) backwards; }
   .col .col-head {
@@ -188,7 +189,7 @@
   .opt.sel .opt-tag { color: rgba(255,255,255,.82); }
   .opt.sel .check { transform: translateY(-50%) scale(1); }
 
-  /* ---------- 结果列（桌面） ---------- */
+  /* ---------- 结果列 ---------- */
   .col.result { width: 216px; }
   .res-node {
     display: flex; flex-direction: column; justify-content: center; align-items: center;
@@ -213,7 +214,7 @@
   .res-node.hit .nm, .res-node.hit .sc { color: #fff; }
   .res-node.hit .sc::after { content: " ★"; font-size: 14px; }
 
-  /* ---------- 分数条（桌面） ---------- */
+  /* ---------- 分数条 ---------- */
   .scorebar {
     display: flex; gap: 14px; justify-content: center;
     max-width: 760px; margin: 26px auto 0; padding: 0 16px;
@@ -246,7 +247,7 @@
   .sc-bar { height: 6px; border-radius: 999px; background: #f0ece6; overflow: hidden; margin-top: 9px; }
   .sc-fill { display: block; height: 100%; width: 0; border-radius: 999px; transition: width .55s var(--ease); }
 
-  /* ---------- 摘要（桌面） ---------- */
+  /* ---------- 摘要 ---------- */
   .summary {
     text-align: center; max-width: 720px; margin: 22px auto 0; padding: 0 16px;
     animation: rise .5s var(--ease) backwards;
@@ -277,249 +278,61 @@
     from { opacity: 0; transform: translateY(12px); }
     to   { opacity: 1; transform: none; }
   }
-
-  /* ============================================================
-     响应式：桌面 / 手机 切换
-     ============================================================ */
-  .desktop-only { display: block; }
-  .mobile-only  { display: none; }
-
-  /* ============================================================
-     手机版：竖向连线流水线
-     ============================================================ */
-  @media (max-width: 860px) {
-    .desktop-only { display: none !important; }
-    .mobile-only  { display: block; }
-
-    body { background-attachment: scroll; }
-    header { padding: 28px 20px 4px; }
-    header h1 { font-size: 26px; }
-    header p { font-size: 14.5px; }
-
-    .m-wrap { max-width: 480px; margin: 0 auto; padding: 0 16px 56px; }
-
-    .m-progress { display: flex; align-items: center; gap: 12px; margin: 20px 0 6px; }
-    .pbar { flex: 1; height: 8px; border-radius: 999px; background: #ece7df; overflow: hidden; }
-    .pfill {
-      display: block; height: 100%; width: 0;
-      background: linear-gradient(90deg, #D96C00, #B03030, #17848A);
-      border-radius: 999px; transition: width .45s var(--ease);
-    }
-    .pcount { font-size: 13px; font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; }
-
-    /* 竖向流水线 */
-    .flow-list { margin-top: 8px; }
-    .f-item { display: flex; gap: 14px; }
-    .f-rail { display: flex; flex-direction: column; align-items: center; width: 34px; flex: 0 0 auto; }
-    .f-dot {
-      width: 34px; height: 34px; border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 14px; font-weight: 700; flex: 0 0 auto;
-      color: var(--ink-3); background: var(--surface);
-      border: 1.5px solid var(--hairline); box-shadow: var(--shadow-sm);
-      transition: all .35s var(--ease);
-    }
-    .f-dot.star { font-size: 15px; }
-    .f-line {
-      width: 2px; flex: 1; min-height: 26px; margin: 5px 0;
-      background: var(--hairline); position: relative; overflow: hidden;
-    }
-    .f-line::after {
-      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 100%;
-      background: var(--linec, var(--ink));
-      transform: scaleY(0); transform-origin: top;
-      transition: transform .5s var(--ease);
-    }
-    .f-item.answered .f-line::after { transform: scaleY(1); }
-    .f-item.answered .f-dot {
-      color: #fff; background: var(--ink); border-color: var(--ink);
-      box-shadow: 0 4px 12px -4px rgba(28,22,15,.4);
-    }
-    .f-item.active .f-dot {
-      color: var(--ink); background: var(--surface); border-color: var(--ink);
-      box-shadow: 0 0 0 5px rgba(28,22,15,.09);
-    }
-    .f-item.result.answered .f-dot {
-      background: var(--c); border-color: var(--c);
-      box-shadow: 0 8px 22px -6px var(--c);
-    }
-
-    .f-body { flex: 1; min-width: 0; padding: 6px 0 20px; }
-    .f-head { display: flex; align-items: baseline; gap: 8px; }
-    .f-qno { font-size: 11px; letter-spacing: 1.5px; color: var(--ink-3); font-weight: 700; flex: 0 0 auto; }
-    .f-qtitle { font-weight: 700; font-size: 15.5px; }
-
-    .f-options { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
-    .f-opt {
-      position: relative; display: flex; align-items: center; gap: 12px;
-      width: 100%; min-height: 60px; padding: 14px 42px 14px 15px;
-      text-align: left; font-family: inherit; font-size: 15.5px; line-height: 1.4;
-      color: var(--ink); background: var(--surface);
-      border: 1.5px solid var(--hairline); border-radius: 14px; cursor: pointer;
-      box-shadow: var(--shadow-sm);
-      transition: transform .15s var(--ease), box-shadow .18s, border-color .18s;
-      animation: rise .4s var(--ease) backwards;
-    }
-    .f-opt .sw { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; box-shadow: inset 0 0 0 1px rgba(0,0,0,.05); }
-    .f-opt-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-    .f-opt-label { font-weight: 600; }
-    .f-opt-tag { font-size: 12px; color: var(--ink-3); font-weight: 600; }
-    .f-opt .check {
-      position: absolute; right: 15px; top: 50%;
-      transform: translateY(-50%) scale(0);
-      width: 22px; height: 22px; border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 13px; font-weight: 700; color: #fff;
-      background: rgba(255,255,255,.3);
-      transition: transform .18s var(--ease);
-    }
-    .f-opt:active { transform: scale(.98); }
-    .f-opt.sel {
-      color: #fff;
-      border-color: var(--sel);
-      background: var(--sel);
-      background-image: linear-gradient(135deg, rgba(255,255,255,.16), rgba(0,0,0,.08));
-      box-shadow: 0 12px 26px -10px var(--sel);
-    }
-    .f-opt.sel .sw { background: #fff !important; box-shadow: none; }
-    .f-opt.sel .f-opt-tag { color: rgba(255,255,255,.82); }
-    .f-opt.sel .check { transform: translateY(-50%) scale(1); }
-
-    .f-answer {
-      margin-top: 12px; padding: 12px 14px;
-      background: var(--surface); border: 1px solid var(--hairline);
-      border-left: 3px solid var(--c, var(--ink));
-      border-radius: 12px; font-size: 15px; font-weight: 600; color: var(--ink);
-      box-shadow: var(--shadow-sm); cursor: pointer;
-      display: flex; align-items: center; gap: 9px;
-    }
-    .f-answer .tick {
-      width: 20px; height: 20px; border-radius: 50%; flex: 0 0 auto;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 12px; font-weight: 700; color: #fff;
-      background: var(--c, var(--ink));
-    }
-    .f-answer .f-hint { margin-left: auto; font-size: 11px; color: var(--ink-3); font-weight: 500; letter-spacing: normal; }
-
-    .f-pending {
-      margin-top: 12px; padding: 12px 14px;
-      border: 1px dashed var(--hairline); border-radius: 12px;
-      font-size: 13.5px; color: var(--ink-3);
-    }
-
-    /* 结果（最终连线成果） */
-    .f-result-inner { padding-top: 8px; }
-    .m-hero {
-      text-align: center; padding: 24px 18px;
-      background: var(--surface); border: 1px solid var(--hairline);
-      border-radius: 18px; box-shadow: var(--shadow-sm);
-    }
-    .m-hero-badge { font-size: 12px; letter-spacing: 2px; color: var(--ink-3); font-weight: 700; margin-bottom: 10px; }
-    .m-hero-type { font-size: 26px; font-weight: 800; line-height: 1.25; }
-    .m-hero-desc { color: var(--ink-2); font-size: 15px; line-height: 1.65; margin-top: 10px; }
-
-    .m-scores { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
-    .srow {
-      background: var(--surface); border: 1px solid var(--hairline);
-      border-radius: 14px; padding: 13px 15px; box-shadow: var(--shadow-sm);
-      transition: border-color .2s, box-shadow .2s;
-    }
-    .srow.win { border-color: var(--chipc); box-shadow: 0 8px 22px -10px var(--chipc); }
-    .shead { display: flex; align-items: center; gap: 9px; }
-    .shead .sw { width: 10px; height: 10px; border-radius: 3px; flex: 0 0 auto; }
-    .shead .nm { font-size: 14.5px; font-weight: 600; color: var(--ink); flex: 1; }
-    .shead .snum { font-size: 21px; font-weight: 800; font-variant-numeric: tabular-nums; }
-    .sbar { height: 6px; border-radius: 999px; background: #f0ece6; overflow: hidden; margin-top: 10px; }
-    .sfill { display: block; height: 100%; width: 0; border-radius: 999px; transition: width .55s var(--ease); }
-    .ssign { font-size: 12px; color: var(--ink-3); font-weight: 600; margin-top: 6px; }
-
-    .m-foot { text-align: center; color: var(--ink-3); font-size: 11.5px; line-height: 1.7; margin-top: 16px; padding: 0 6px; }
-
-    .m-actions { text-align: center; margin-top: 24px; }
-    button.m-reset {
-      font-family: inherit; font-size: 15px; font-weight: 600; color: var(--ink);
-      background: var(--surface); border: 1px solid var(--hairline);
-      border-radius: 999px; padding: 13px 34px; cursor: pointer; box-shadow: var(--shadow-sm);
-      transition: transform .16s var(--ease), box-shadow .16s, border-color .16s;
-    }
-    button.m-reset:active { transform: scale(.97); }
-  }
 </style>
 </head>
 <body>
 <header>
   <div class="badge"><span class="music"></span>人格 × 压力 × 音乐 · 互动墙</div>
   <h1>你的压力 × <span class="accent">音乐画像</span></h1>
-  <p>回答 4 道题，看看你属于哪一类音乐偏好</p>
-  <div class="desktop-only">
-    <div class="steps" id="steps">
-      <div class="step" data-step="0"><span class="dot">1</span><span class="line"></span></div>
-      <div class="step" data-step="1"><span class="dot">2</span><span class="line"></span></div>
-      <div class="step" data-step="2"><span class="dot">3</span><span class="line"></span></div>
-      <div class="step" data-step="3"><span class="dot">4</span></div>
-    </div>
+  <p>每一列选一个，看看连线最终流向哪一类音乐</p>
+  <div class="steps" id="steps">
+    <div class="step" data-step="0"><span class="dot">1</span><span class="line"></span></div>
+    <div class="step" data-step="1"><span class="dot">2</span><span class="line"></span></div>
+    <div class="step" data-step="2"><span class="dot">3</span><span class="line"></span></div>
+    <div class="step" data-step="3"><span class="dot">4</span></div>
   </div>
 </header>
 
-<!-- ===================== 桌面版：横向流水线 ===================== -->
-<div class="desktop-only">
-  <div class="scroll">
-    <div class="flow" id="flow">
-      <svg id="links"></svg>
-      <div id="cols"></div>
-    </div>
-  </div>
-
-  <div class="scorebar" id="scorebar">
-    <div class="score-chip" data-i="0">
-      <div class="sc-head"><span class="sw" style="background:#D96C00"></span>能量提振型</div>
-      <div class="num">—</div>
-      <div class="sc-sign"></div>
-      <div class="sc-bar"><span class="sc-fill" style="background:#D96C00"></span></div>
-    </div>
-    <div class="score-chip" data-i="1">
-      <div class="sc-head"><span class="sw" style="background:#B03030"></span>情绪宣泄型</div>
-      <div class="num">—</div>
-      <div class="sc-sign"></div>
-      <div class="sc-bar"><span class="sc-fill" style="background:#B03030"></span></div>
-    </div>
-    <div class="score-chip" data-i="2">
-      <div class="sc-head"><span class="sw" style="background:#17848A"></span>平复舒缓型</div>
-      <div class="num">—</div>
-      <div class="sc-sign"></div>
-      <div class="sc-bar"><span class="sc-fill" style="background:#17848A"></span></div>
-    </div>
-  </div>
-
-  <div class="summary" id="summary" style="display:none">
-    <div class="s-big" id="s-big"></div>
-    <div class="s-desc" id="s-desc"></div>
-    <div class="s-foot">
-      题项来源：大五人格（15 题改编，原问卷第 58 题）与 ESSA 青少年学业压力量表（原问卷第 13 题）。<br>
-      结果来自 1331 份样本「人格 × 压力来源 → 音乐偏好」的统计分析；展示的是「同类型人群的相对倾向」，不是预测个人唯一答案。负荷性小组（n=20）等小样本结果仅供参考。
-    </div>
-  </div>
-
-  <div class="hint" id="hint">再选 4 题，看看你的画像</div>
-
-  <div class="actions"><button class="reset" onclick="resetAll()">↺ 重新开始</button></div>
-</div>
-
-<!-- ===================== 手机版：竖向连线流水线 ===================== -->
-<div class="mobile-only" id="mobile-app">
-  <div class="m-wrap">
-    <div class="m-progress">
-      <div class="pbar"><span class="pfill" id="m-fill"></span></div>
-      <div class="pcount" id="m-count">0 / 4</div>
-    </div>
-
-    <div class="flow-list" id="m-flow"></div>
-
-    <div class="m-actions">
-      <button class="m-reset" onclick="resetAll()">↺ 重新开始</button>
-    </div>
+<div class="scroll">
+  <div class="flow" id="flow">
+    <svg id="links"></svg>
+    <div id="cols"></div>
   </div>
 </div>
+
+<div class="scorebar" id="scorebar">
+  <div class="score-chip" data-i="0">
+    <div class="sc-head"><span class="sw" style="background:#D96C00"></span>能量提振型</div>
+    <div class="num">—</div>
+    <div class="sc-sign"></div>
+    <div class="sc-bar"><span class="sc-fill" style="background:#D96C00"></span></div>
+  </div>
+  <div class="score-chip" data-i="1">
+    <div class="sc-head"><span class="sw" style="background:#B03030"></span>情绪宣泄型</div>
+    <div class="num">—</div>
+    <div class="sc-sign"></div>
+    <div class="sc-bar"><span class="sc-fill" style="background:#B03030"></span></div>
+  </div>
+  <div class="score-chip" data-i="2">
+    <div class="sc-head"><span class="sw" style="background:#17848A"></span>平复舒缓型</div>
+    <div class="num">—</div>
+    <div class="sc-sign"></div>
+    <div class="sc-bar"><span class="sc-fill" style="background:#17848A"></span></div>
+  </div>
+</div>
+
+<div class="summary" id="summary" style="display:none">
+  <div class="s-big" id="s-big"></div>
+  <div class="s-desc" id="s-desc"></div>
+  <div class="s-foot">
+    题项来源：大五人格（15 题改编，原问卷第 58 题）与 ESSA 青少年学业压力量表（原问卷第 13 题）。<br>
+    结果来自 1331 份样本「人格 × 压力来源 → 音乐偏好」的统计分析；展示的是「同类型人群的相对倾向」，不是预测个人唯一答案。负荷性小组（n=20）等小样本结果仅供参考。
+  </div>
+</div>
+
+<div class="hint" id="hint">再选 4 题，看看你的画像</div>
+
+<div class="actions"><button class="reset" onclick="resetAll()">↺ 重新开始</button></div>
 
 <script>
   // 顺序 = [能量提振, 情绪宣泄, 平复舒缓]
@@ -555,9 +368,7 @@
     ]},
   ];
   const NEUTRAL = '#8a837a';
-  const sel = {};          // 答题结果（桌面 / 手机共用）
-  let cur = 0;             // 手机版当前展开的题号（-1 = 已全部答完）
-  let mobileLock = false;  // 手机版防连点
+  const sel = {};
 
   function swatch(ci) { return ci == null ? NEUTRAL : TYPES[ci].color; }
   function allDone() { return Object.keys(sel).length === QUESTIONS.length; }
@@ -582,7 +393,6 @@
     return s;
   }
 
-  /* ===================== 桌面版 ===================== */
   function render() {
     document.getElementById('cols').innerHTML =
       QUESTIONS.map((q, qi) => `
@@ -728,210 +538,8 @@
     svg.innerHTML = paths;
   }
 
-  /* ===================== 手机版：竖向连线流水线 ===================== */
-  function fHead(qi) {
-    const q = QUESTIONS[qi];
-    return `<div class="f-head"><span class="f-qno">Q${qi + 1}</span> <span class="f-qtitle">${q.t}</span></div>`;
-  }
-  function fOptions(qi) {
-    const q = QUESTIONS[qi];
-    return `<div class="f-options">` + q.options.map((o, oi) => `
-      <button class="f-opt" data-k="${o.k}" onclick="mobilePick(${qi},'${o.k}')" style="animation-delay:${oi * 0.05}s">
-        <span class="sw" style="background:${swatch(o.ci)}"></span>
-        <span class="f-opt-body">
-          <span class="f-opt-label">${o.label}</span>
-          <span class="f-opt-tag">${o.src}</span>
-        </span>
-        <span class="check">✓</span>
-      </button>`).join('') + `</div>`;
-  }
-  function fAnswer(qi) {
-    const o = QUESTIONS[qi].options.find(x => x.k === sel['Q' + qi]);
-    const c = swatch(o.ci);
-    return `<div class="f-answer" style="--c:${c}" onclick="reopenQuestion(${qi})">
-      <span class="tick">✓</span><span>${o.label}</span><span class="f-hint">点击修改</span>
-    </div>`;
-  }
-  function fTodo() {
-    return `<div class="f-pending">待回答</div>`;
-  }
-  function bodyHTML(qi) {
-    const chosen = sel['Q' + qi];
-    if (qi === cur) return fHead(qi) + fOptions(qi);
-    if (chosen) return fHead(qi) + fAnswer(qi);
-    return fHead(qi) + fTodo();
-  }
-  function resultBodyHTML() {
-    if (!allDone()) return `<div class="f-result-inner"><div class="f-pending">完成 4 题后揭晓结果</div></div>`;
-    const res = compute();
-    let hero;
-    if (res.top.length === 1) {
-      const t = TYPES[res.top[0]];
-      hero = `<div class="m-hero">
-        <div class="m-hero-badge">你的画像</div>
-        <div class="m-hero-type" style="color:${t.color}">${t.name}</div>
-        <div class="m-hero-desc">相对平均而言，${t.desc}</div>
-      </div>`;
-    } else {
-      hero = `<div class="m-hero">
-        <div class="m-hero-badge">你的画像</div>
-        <div class="m-hero-type" style="color:var(--ink)">偏好均衡，主推两类</div>
-        <div class="m-hero-desc">${res.top.map(i => TYPES[i].name).join(' 与 ')}——你的偏好比较平均，可以都试试。</div>
-      </div>`;
-    }
-    const scores = TYPES.map((t, i) => {
-      const win = res.top.includes(i);
-      const sign = res.s[i] > 0 ? '▲ 高于平均' : res.s[i] < 0 ? '▼ 低于平均' : '● 接近平均';
-      const signColor = res.s[i] > 0 ? t.color : 'var(--ink-3)';
-      return `<div class="srow${win ? ' win' : ''}" style="${win ? '--chipc:' + t.color : ''}">
-        <div class="shead">
-          <span class="sw" style="background:${t.color}"></span>
-          <span class="nm">${t.name}</span>
-          <span class="snum" style="color:${t.color}">${res.s[i] >= 0 ? '+' : ''}${res.s[i]}</span>
-        </div>
-        <div class="sbar"><span class="sfill" style="background:${t.color}"></span></div>
-        <div class="ssign" style="color:${signColor}">${sign}</div>
-      </div>`;
-    }).join('');
-    const foot = `<div class="m-foot">题项来源：大五人格（15 题改编，原问卷第 58 题）与 ESSA 青少年学业压力量表（原问卷第 13 题）。<br>结果来自 1331 份样本「人格 × 压力来源 → 音乐偏好」的统计分析；展示的是「同类型人群的相对倾向」，不是预测个人唯一答案。</div>`;
-    return `<div class="f-result-inner">${hero}<div class="m-scores">${scores}</div>${foot}</div>`;
-  }
-
-  function mobileRenderFlow() {
-    const flow = document.getElementById('m-flow');
-    const done = allDone();
-    flow.innerHTML = QUESTIONS.map((q, qi) => {
-      const answered = !!sel['Q' + qi];
-      const cls = ['f-item'];
-      if (qi === cur) cls.push('active');
-      if (answered) cls.push('answered');
-      return `<div class="${cls.join(' ')}" id="f-item-${qi}">
-        <div class="f-rail"><span class="f-dot">${qi + 1}</span><span class="f-line"></span></div>
-        <div class="f-body">${bodyHTML(qi)}</div>
-      </div>`;
-    }).join('') +
-    `<div class="f-item result${done ? ' answered' : ''}" id="f-result">
-      <div class="f-rail"><span class="f-dot star">★</span></div>
-      <div class="f-body">${resultBodyHTML()}</div>
-    </div>`;
-    // 最终连线颜色
-    if (done) {
-      const res = compute();
-      const c = res.top.length === 1 ? TYPES[res.top[0]].color : 'var(--ink)';
-      const last = document.getElementById('f-item-' + (QUESTIONS.length - 1));
-      if (last) last.style.setProperty('--linec', c);
-      const r = document.getElementById('f-result');
-      if (r) r.style.setProperty('--c', c);
-    }
-    // 结果分数条动画
-    if (done) {
-      const res = compute();
-      const maxPos = Math.max(0, ...res.s.map(x => Math.max(0, x)));
-      const scoresBox = document.getElementById('m-flow').querySelector('.m-scores');
-      if (scoresBox) requestAnimationFrame(() => {
-        scoresBox.querySelectorAll('.srow').forEach((row, i) => {
-          row.querySelector('.sfill').style.width =
-            (maxPos > 0 ? Math.max(0, res.s[i]) / maxPos * 100 : 0) + '%';
-        });
-      });
-    }
-  }
-
-  function updateProgress() {
-    const n = Object.keys(sel).length;
-    document.getElementById('m-count').textContent = n + ' / ' + QUESTIONS.length;
-    document.getElementById('m-fill').style.width = (n / QUESTIONS.length * 100) + '%';
-  }
-
-  function collapseItem(qi) {
-    const item = document.getElementById('f-item-' + qi);
-    if (!item) return;
-    const answered = !!sel['Q' + qi];
-    item.classList.remove('active');
-    item.classList.toggle('answered', answered);
-    item.querySelector('.f-body').innerHTML = answered ? fHead(qi) + fAnswer(qi) : fHead(qi) + fTodo();
-  }
-
-  function expandItem(qi) {
-    const item = document.getElementById('f-item-' + qi);
-    if (!item) return;
-    item.classList.remove('answered', 'active');
-    item.classList.add('active');
-    if (sel['Q' + qi]) item.classList.add('answered');
-    item.querySelector('.f-body').innerHTML = fHead(qi) + fOptions(qi);
-  }
-
-  function mobilePick(qi, k) {
-    if (mobileLock) return;
-    mobileLock = true;
-    sel['Q' + qi] = k;
-    document.querySelectorAll(`#f-item-${qi} .f-opt`).forEach(b => {
-      const on = b.dataset.k === k;
-      b.classList.toggle('sel', on);
-      b.style.setProperty('--sel', on ? swatch(QUESTIONS[qi].options.find(o => o.k === k).ci) : '');
-    });
-    setTimeout(() => {
-      collapseItem(qi);
-      const next = QUESTIONS.findIndex((q, qi2) => !sel['Q' + qi2]);
-      if (next === -1) {
-        cur = -1;
-        const last = document.getElementById('f-item-' + (QUESTIONS.length - 1));
-        const res = compute();
-        const c = res.top.length === 1 ? TYPES[res.top[0]].color : 'var(--ink)';
-        if (last) last.style.setProperty('--linec', c);
-        const r = document.getElementById('f-result');
-        r.classList.add('answered');
-        r.style.setProperty('--c', c);
-        r.querySelector('.f-body').innerHTML = resultBodyHTML();
-        const res2 = compute();
-        const maxPos = Math.max(0, ...res2.s.map(x => Math.max(0, x)));
-        requestAnimationFrame(() => {
-          r.querySelectorAll('.srow').forEach((row, i) => {
-            row.querySelector('.sfill').style.width =
-              (maxPos > 0 ? Math.max(0, res2.s[i]) / maxPos * 100 : 0) + '%';
-          });
-        });
-      } else {
-        cur = next;
-        expandItem(next);
-      }
-      updateProgress();
-      scrollToActive();
-      mobileLock = false;
-    }, 380);
-  }
-
-  function reopenQuestion(qi) {
-    if (mobileLock) return;
-    if (cur >= 0) collapseItem(cur);
-    cur = qi;
-    expandItem(qi);
-    updateProgress();
-    scrollToActive();
-  }
-
-  function scrollToActive() {
-    const el = cur >= 0 ? document.getElementById('f-item-' + cur) : document.getElementById('f-result');
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  }
-
-  function mobileSync() {
-    if (window.matchMedia('(max-width: 860px)').matches) {
-      if (allDone()) cur = -1;
-      else {
-        cur = QUESTIONS.findIndex((q, qi) => !sel['Q' + qi]);
-        if (cur < 0) cur = 0;
-      }
-      mobileRenderFlow();
-      updateProgress();
-    }
-  }
-
-  /* ===================== 重置（共用） ===================== */
   function resetAll() {
     for (const k in sel) delete sel[k];
-    cur = 0;
-    mobileLock = false;
     document.getElementById('summary').style.display = 'none';
     render();
     document.querySelectorAll('.res-node').forEach(n => {
@@ -939,18 +547,10 @@
       n.querySelector('.sc').textContent = '—';
     });
     redraw();
-    mobileRenderFlow();
-    updateProgress();
   }
 
-  /* ===================== 初始化 ===================== */
   render();
-  mobileRenderFlow();
-  updateProgress();
-  window.addEventListener('resize', () => {
-    drawLinks(allDone() ? compute() : null);
-    mobileSync();
-  });
+  window.addEventListener('resize', () => drawLinks(allDone() ? compute() : null));
 </script>
 </body>
 </html>
