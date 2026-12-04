@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>你的压力 × 音乐画像 · 互动墙</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #faf8f5;
+    --surface: #ffffff;
+    --ink: #1c1917;
+    --ink-2: #5f5a53;
+    --ink-3: #a39c92;
+    --hairline: #eae6df;
+    --link: #c3bbb0;          /* 连线色（中性） */
+    --neutral: #8a837a;
+
+    --c-boost: #D96C00;  --c-boost-soft: #fbead7;
+    --c-vent:  #B03030;  --c-vent-soft:  #f4dcda;
+    --c-calm:  #17848A;  --c-calm-soft:  #d9eaea;
+
+    --ease: cubic-bezier(.22, 1, .36, 1);
+    --shadow-sm: 0 1px 2px rgba(28, 22, 15, .05), 0 2px 8px rgba(28, 22, 15, .03);
+    --shadow-md: 0 6px 20px -6px rgba(28, 22, 15, .14);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(1100px 620px at 82% -8%,  #f9e7cf 0%, transparent 58%),
+      radial-gradient(950px  560px at -6% 18%,  #dcefef 0%, transparent 56%),
+      radial-gradient(900px  560px at 50% 112%, #f5ded8 0%, transparent 56%),
+      var(--page);
+    background-attachment: fixed;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- 头部 ---------- */
+  header {
+    text-align: center;
+    padding: 40px 20px 6px;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 12.5px; letter-spacing: 1px; font-weight: 600;
+    color: var(--ink-2);
+    background: rgba(255,255,255,.72);
+    border: 1px solid var(--hairline);
+    border-radius: 999px; padding: 6px 14px;
+    box-shadow: var(--shadow-sm);
+    backdrop-filter: blur(6px);
+  }
+  .badge .music { width: 8px; height: 8px; border-radius: 50%;
+    background: #D96C00;
+    background: conic-gradient(#D96C00, #B03030, #17848A, #D96C00);
+    box-shadow: 0 0 0 3px rgba(28,22,15,.04);
+  }
+  header h1 {
+    margin: 16px 0 8px;
+    font-size: 34px; font-weight: 800; letter-spacing: .5px; line-height: 1.15;
+  }
+  header h1 .accent {
+    background: linear-gradient(100deg, #D96C00 0%, #B03030 45%, #17848A 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  header p {
+    margin: 0; color: var(--ink-2); font-size: 15.5px;
+  }
+
+  /* 步骤进度 */
+  .steps {
+    display: flex; align-items: center; justify-content: center;
+    margin: 22px auto 0; max-width: 440px; padding: 0 20px;
+  }
+  .step {
+    display: flex; align-items: center; flex: 1;
+  }
+  .step:last-child { flex: 0 0 auto; }
+  .step .dot {
+    width: 30px; height: 30px; border-radius: 50%; flex: 0 0 auto;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13.5px; font-weight: 700;
+    color: var(--ink-3);
+    background: var(--surface);
+    border: 1.5px solid var(--hairline);
+    box-shadow: var(--shadow-sm);
+    transition: all .3s var(--ease);
+  }
+  .step.done .dot {
+    color: #fff; background: var(--ink);
+    border-color: var(--ink);
+    box-shadow: 0 4px 12px -4px rgba(28,22,15,.4);
+  }
+  .step .line {
+    flex: 1; height: 2px; background: var(--hairline);
+    margin: 0 10px; border-radius: 2px; overflow: hidden; position: relative;
+  }
+  .step .line::after {
+    content: ""; position: absolute; inset: 0; background: var(--ink);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform .4s var(--ease);
+  }
+  .step.done .line::after { transform: scaleX(1); }
+
+  /* ---------- 流 / 连线 ---------- */
+  .scroll {
+    overflow-x: auto; overflow-y: visible;
+    padding: 26px 20px 8px;
+    scrollbar-width: thin; scrollbar-color: var(--link) transparent;
+  }
+  .scroll::-webkit-scrollbar { height: 8px; }
+  .scroll::-webkit-scrollbar-thumb { background: var(--link); border-radius: 8px; }
+  .scroll::-webkit-scrollbar-track { background: transparent; }
+
+  .flow {
+    position: relative;
+    display: flex; align-items: stretch;
+    width: max-content; min-width: 100%;
+    margin: 0 auto; justify-content: center;
+  }
+  #cols { display: flex; align-items: stretch; gap: 50px; }
+
+  svg#links {
+    position: absolute; inset: 0; overflow: visible;
+    pointer-events: none; z-index: 0;
+  }
+  svg#links path {
+    fill: none; stroke: var(--link); stroke-width: 2.5;
+    stroke-linecap: round; opacity: 0;
+    transition: opacity .25s;
+  }
+  svg#links path.on { opacity: 1; }
+  svg#links path.final {
+    stroke-width: 4;
+    filter: drop-shadow(0 3px 7px rgba(28,22,15,.22));
+  }
+  svg#links path.final.dash { stroke-dasharray: 7 7; animation: dash .8s linear infinite; }
+  @keyframes dash { to { stroke-dashoffset: -14; } }
+
+  /* ---------- 列 & 选项 ---------- */
+  .col { position: relative; z-index: 1; display: flex; flex-direction: column; width: 224px;
+    animation: rise .55s var(--ease) backwards; }
+  .col .col-head {
+    height: 58px; display: flex; flex-direction: column; justify-content: flex-end;
+    margin-bottom: 14px; text-align: center;
+  }
+  .col .col-head .qno {
+    font-size: 11px; letter-spacing: 2px; color: var(--ink-3); font-weight: 700;
+    margin-bottom: 3px;
+  }
+  .col .col-head .qtitle { font-size: 15px; font-weight: 700; line-height: 1.3; }
+
+  .opt {
+    position: relative; display: flex; align-items: flex-start; gap: 10px;
+    width: 100%; min-height: 66px; padding: 13px 34px 13px 14px; margin-bottom: 14px;
+    text-align: left; font-family: inherit; font-size: 14.5px; line-height: 1.4;
+    color: var(--ink); background: var(--surface);
+    border: 1.5px solid var(--hairline); border-radius: 15px;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: transform .16s var(--ease), border-color .18s, box-shadow .18s, background-color .18s;
+    animation: rise .5s var(--ease) backwards;
+  }
+  .opt:last-child { margin-bottom: 0; }
+  .opt .sw {
+    flex: 0 0 auto; width: 11px; height: 11px; border-radius: 50%;
+    margin-top: 5px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.05);
+  }
+  .opt .opt-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .opt .opt-label { line-height: 1.42; }
+  .opt .opt-tag {
+    font-size: 11.5px; letter-spacing: .5px; color: var(--ink-3);
+    font-weight: 600;
+  }
+  .opt .check {
+    position: absolute; right: 12px; top: 50%;
+    transform: translateY(-50%) scale(0);
+    width: 21px; height: 21px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: #fff;
+    background: rgba(255,255,255,.28);
+    transition: transform .18s var(--ease);
+  }
+  .opt:hover {
+    transform: translateY(-1px);
+    border-color: #d3cbbf;
+    box-shadow: var(--shadow-md);
+  }
+  .opt:active { transform: scale(.985); }
+  .opt:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  .opt.sel {
+    color: #fff; font-weight: 600;
+    border-color: var(--sel);
+    background: var(--sel);
+    background-image: linear-gradient(135deg, rgba(255,255,255,.16), rgba(0,0,0,.08));
+    box-shadow: 0 12px 26px -10px var(--sel);
+    transform: translateY(-1px);
+  }
+  .opt.sel .sw { background: #fff !important; box-shadow: none; }
+  .opt.sel .opt-tag { color: rgba(255,255,255,.82); }
+  .opt.sel .check { transform: translateY(-50%) scale(1); }
+
+  /* ---------- 结果列 ---------- */
+  .col.result { width: 216px; }
+  .res-node {
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    gap: 2px; width: 100%; min-height: 66px; margin-bottom: 14px;
+    border: 1.5px dashed #ddd7cd; border-radius: 15px;
+    background: var(--surface); box-shadow: var(--shadow-sm);
+    transition: transform .25s var(--ease), box-shadow .25s var(--ease),
+                background-color .25s, border-color .25s;
+  }
+  .res-node:last-child { margin-bottom: 0; }
+  .res-node .nm { font-size: 14.5px; font-weight: 600; color: var(--ink-2); }
+  .res-node .sc { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--ink-3); }
+  .res-node.hit {
+    border-style: solid;
+    border-color: var(--hitc);
+    background: var(--hitc);
+    background-image: linear-gradient(135deg, rgba(255,255,255,.16), rgba(0,0,0,.10));
+    box-shadow: 0 14px 30px -12px var(--hitc);
+    transform: translateY(-2px);
+    color: #fff;
+  }
+  .res-node.hit .nm, .res-node.hit .sc { color: #fff; }
+  .res-node.hit .sc::after { content: " ★"; font-size: 14px; }
+
+  /* ---------- 分数条 ---------- */
+  .scorebar {
+    display: flex; gap: 14px; justify-content: center;
+    max-width: 760px; margin: 26px auto 0; padding: 0 16px;
+  }
+  .score-chip {
+    flex: 1; min-width: 0; text-align: center;
+    background: var(--surface); border: 1px solid var(--hairline);
+    border-radius: 16px; padding: 14px 12px 12px;
+    box-shadow: var(--shadow-sm);
+    transition: transform .22s var(--ease), box-shadow .22s, border-color .22s;
+  }
+  .score-chip.win {
+    border-color: var(--chipc);
+    box-shadow: 0 8px 24px -10px var(--chipc);
+    transform: translateY(-2px);
+  }
+  .score-chip .sc-head {
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    font-size: 13.5px; color: var(--ink-2); font-weight: 600;
+  }
+  .score-chip .sc-head .sw { width: 9px; height: 9px; border-radius: 3px; flex: 0 0 auto; }
+  .score-chip .num {
+    font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums;
+    line-height: 1.1; margin-top: 7px; color: var(--ink-3);
+  }
+  .score-chip .sc-sign {
+    font-size: 11.5px; font-weight: 600; letter-spacing: .3px;
+    margin-top: 3px; min-height: 15px; color: var(--ink-3);
+  }
+  .sc-bar {
+    height: 6px; border-radius: 999px; background: #f0ece6;
+    overflow: hidden; margin-top: 9px;
+  }
+  .sc-fill {
+    display: block; height: 100%; width: 0; border-radius: 999px;
+    transition: width .55s var(--ease);
+  }
+
+  /* ---------- 摘要 ---------- */
+  .summary {
+    text-align: center; max-width: 720px; margin: 22px auto 0; padding: 0 16px;
+    animation: rise .5s var(--ease) backwards;
+  }
+  .summary .s-big { font-size: 22px; font-weight: 800; }
+  .summary .s-big .dot {
+    display: inline-block; width: 12px; height: 12px; border-radius: 50%;
+    vertical-align: -1px; margin-right: 7px;
+  }
+  .summary .s-desc { color: var(--ink-2); font-size: 15px; margin-top: 6px; line-height: 1.6; }
+  .summary .s-foot {
+    color: var(--ink-3); font-size: 12px; margin-top: 16px; line-height: 1.7;
+  }
+
+  .hint {
+    text-align: center; color: var(--ink-3); font-size: 13.5px;
+    margin-top: 14px; letter-spacing: .3px;
+  }
+
+  /* ---------- 操作 ---------- */
+  .actions { text-align: center; margin: 18px 0 56px; }
+  button.reset {
+    font-family: inherit; font-size: 15px; font-weight: 600; color: var(--ink);
+    background: var(--surface); border: 1px solid var(--hairline);
+    border-radius: 999px; padding: 11px 30px; cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: transform .16s var(--ease), box-shadow .16s, border-color .16s;
+  }
+  button.reset:hover {
+    transform: translateY(-1px);
+    border-color: #d3cbbf;
+    box-shadow: var(--shadow-md);
+  }
+  button.reset:active { transform: scale(.97); }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="badge"><span class="music"></span>人格 × 压力 × 音乐 · 互动墙</div>
+  <h1>你的压力 × <span class="accent">音乐画像</span></h1>
+  <p>回答 4 道题，看看连线最终流向哪一类音乐</p>
+  <div class="steps" id="steps">
+    <div class="step" data-step="0"><span class="dot">1</span><span class="line"></span></div>
+    <div class="step" data-step="1"><span class="dot">2</span><span class="line"></span></div>
+    <div class="step" data-step="2"><span class="dot">3</span><span class="line"></span></div>
+    <div class="step" data-step="3"><span class="dot">4</span></div>
+  </div>
+</header>
+
+<div class="scroll">
+  <div class="flow" id="flow">
+    <svg id="links"></svg>
+    <div id="cols"></div>
+  </div>
+</div>
+
+<div class="scorebar" id="scorebar">
+  <div class="score-chip" data-i="0">
+    <div class="sc-head"><span class="sw" style="background:#D96C00"></span>能量提振型</div>
+    <div class="num">—</div>
+    <div class="sc-sign"></div>
+    <div class="sc-bar"><span class="sc-fill" style="background:#D96C00"></span></div>
+  </div>
+  <div class="score-chip" data-i="1">
+    <div class="sc-head"><span class="sw" style="background:#B03030"></span>情绪宣泄型</div>
+    <div class="num">—</div>
+    <div class="sc-sign"></div>
+    <div class="sc-bar"><span class="sc-fill" style="background:#B03030"></span></div>
+  </div>
+  <div class="score-chip" data-i="2">
+    <div class="sc-head"><span class="sw" style="background:#17848A"></span>平复舒缓型</div>
+    <div class="num">—</div>
+    <div class="sc-sign"></div>
+    <div class="sc-bar"><span class="sc-fill" style="background:#17848A"></span></div>
+  </div>
+</div>
+
+<div class="summary" id="summary" style="display:none">
+  <div class="s-big" id="s-big"></div>
+  <div class="s-desc" id="s-desc"></div>
+  <div class="s-foot">
+    题项来源：大五人格（15 题改编，原问卷第 58 题）与 ESSA 青少年学业压力量表（原问卷第 13 题）。<br>
+    结果来自 1331 份样本「人格 × 压力来源 → 音乐偏好」的统计分析；展示的是「同类型人群的相对倾向」，不是预测个人唯一答案。负荷性小组（n=20）等小样本结果仅供参考。
+  </div>
+</div>
+
+<div class="hint" id="hint">再选 4 题，看看你的画像</div>
+
+<div class="actions"><button class="reset" onclick="resetAll()">↺ 重新开始</button></div>
+
+<script>
+  // 顺序 = [能量提振, 情绪宣泄, 平复舒缓]
+  const TYPES = [
+    { name: '能量提振型', color: '#D96C00',
+      desc: '更偏好大众流行与积极向上的旋律——用轻快、能跟着哼的歌给自己充电。' },
+    { name: '情绪宣泄型', color: '#B03030',
+      desc: '更偏好高能量的摇滚 / 电子——用强烈的节拍把情绪释放出去。' },
+    { name: '平复舒缓型', color: '#17848A',
+      desc: '更偏好古典器乐与可预测的舒缓结构——用安静的规律感让自己安定下来。' },
+  ];
+  // ci = 该选项主导类型在 TYPES 里的下标；null = 中性
+  const QUESTIONS = [
+    { t: '哪句最像你？', options: [
+      { k:'A', label:'有独创性，能提出新想法', src:'开放性',   v:[26,38,12], ci:1 },
+      { k:'B', label:'乐于帮助他人，无私',     src:'宜人性',   v:[26,-6,18], ci:0 },
+      { k:'C', label:'制定计划并坚持执行',     src:'尽责性',   v:[6,8,26],   ci:2 },
+    ]},
+    { t: '最近的压力更多来自', options: [
+      { k:'A', label:'作业 / 任务太多了',        src:'学业负担', v:[-12,14,0], ci:1 },
+      { k:'B', label:'没达到自己标准会感到压力', src:'自我期望', v:[14,-6,-4], ci:0 },
+      { k:'C', label:'其实还好',                 src:'均衡',     v:[0,0,0],    ci:null },
+    ]},
+    { t: '哪句最像你？', options: [
+      { k:'A', label:'经常担心',     src:'神经质', v:[1,8,-1],  ci:1 },
+      { k:'B', label:'通常信任他人', src:'宜人性', v:[13,-3,9], ci:0 },
+      { k:'C', label:'工作认真',     src:'尽责性', v:[3,4,13],  ci:2 },
+    ]},
+    { t: '哪句最像你？', options: [
+      { k:'A', label:'重视艺术、审美体验', src:'开放性', v:[13,19,6], ci:1 },
+      { k:'B', label:'宽容',               src:'宜人性', v:[13,-3,9], ci:0 },
+      { k:'C', label:'做事高效',           src:'尽责性', v:[3,4,13],  ci:2 },
+    ]},
+  ];
+  const NEUTRAL = '#8a837a';
+  const sel = {};
+
+  function swatch(ci) {
+    return ci == null ? NEUTRAL : TYPES[ci].color;
+  }
+
+  function render() {
+    document.getElementById('cols').innerHTML =
+      QUESTIONS.map((q, qi) => `
+        <div class="col" style="animation-delay:${qi * 0.08}s">
+          <div class="col-head">
+            <div class="qno">Q${qi + 1}</div>
+            <div class="qtitle">${q.t}</div>
+          </div>
+          ${q.options.map((o, oi) => `
+            <button class="opt" data-q="${qi}" data-k="${o.k}" onclick="pick(${qi},'${o.k}')"
+                    style="animation-delay:${qi * 0.08 + 0.06 + oi * 0.05}s">
+              <span class="sw" style="background:${swatch(o.ci)}"></span>
+              <span class="opt-body">
+                <span class="opt-label">${o.label}</span>
+                <span class="opt-tag">${o.src}</span>
+              </span>
+              <span class="check">✓</span>
+            </button>`).join('')}
+        </div>`).join('') +
+      `<div class="col result" style="animation-delay:0.4s">
+          <div class="col-head">
+            <div class="qno">RESULT</div>
+            <div class="qtitle">你的画像</div>
+          </div>
+          ${TYPES.map((t, i) => `
+            <div class="res-node" data-i="${i}">
+              <div class="nm">${t.name}</div>
+              <div class="sc">—</div>
+            </div>`).join('')}
+        </div>`;
+  }
+
+  function pick(qi, k) {
+    sel['Q' + qi] = k;
+    const q = QUESTIONS[qi];
+    document.querySelectorAll(`.opt[data-q="${qi}"]`).forEach(b => {
+      const o = q.options.find(x => x.k === b.dataset.k);
+      const on = b.dataset.k === k;
+      b.classList.toggle('sel', on);
+      b.style.setProperty('--sel', on ? swatch(o.ci) : '');
+    });
+    redraw();
+  }
+
+  function allDone() { return Object.keys(sel).length === QUESTIONS.length; }
+
+  function compute() {
+    const s = [0,0,0];
+    QUESTIONS.forEach((q, qi) => {
+      const o = q.options.find(x => x.k === sel['Q' + qi]);
+      o.v.forEach((x, i) => s[i] += x);
+    });
+    const mx = Math.max(...s);
+    const top = s.map((x,i)=>[x,i]).filter(([x])=>x===mx).map(([,i])=>i);
+    return { s, top };
+  }
+
+  function partialScores() {
+    const s = [0, 0, 0];
+    QUESTIONS.forEach((q, qi) => {
+      const k = sel['Q' + qi];
+      if (!k) return;
+      const o = q.options.find(x => x.k === k);
+      o.v.forEach((x, i) => s[i] += x);
+    });
+    return s;
+  }
+
+  function redraw() {
+    const done = allDone();
+    const ps = partialScores();
+    const nPicked = Object.keys(sel).length;
+    const maxPos = Math.max(0, ...ps.map(x => Math.max(0, x)));
+
+    // 分数卡
+    document.querySelectorAll('.score-chip').forEach((chip, i) => {
+      chip.classList.remove('win');
+      chip.style.setProperty('--chipc', '');
+      const num = chip.querySelector('.num');
+      const sign = chip.querySelector('.sc-sign');
+      const fill = chip.querySelector('.sc-fill');
+      if (nPicked === 0) {
+        num.textContent = '—';
+        num.style.color = '';
+        sign.textContent = '';
+        sign.style.color = '';
+        fill.style.width = '0%';
+      } else {
+        num.textContent = (ps[i] >= 0 ? '+' : '') + ps[i];
+        num.style.color = TYPES[i].color;
+        if (ps[i] > 0)      { sign.textContent = '▲ 高于平均'; sign.style.color = TYPES[i].color; }
+        else if (ps[i] < 0) { sign.textContent = '▼ 低于平均'; sign.style.color = 'var(--ink-3)'; }
+        else                { sign.textContent = '● 接近平均'; sign.style.color = 'var(--ink-3)'; }
+        fill.style.width = (maxPos > 0 ? (Math.max(0, ps[i]) / maxPos * 100) : 0) + '%';
+      }
+    });
+
+    // 步骤进度
+    document.querySelectorAll('.step[data-step]').forEach(s => {
+      s.classList.toggle('done', !!sel['Q' + s.dataset.step]);
+    });
+
+    // 提示
+    const remaining = QUESTIONS.length - nPicked;
+    const hint = document.getElementById('hint');
+    hint.textContent = remaining === 0 ? '' : `再选 ${remaining} 题，看看你的画像`;
+    hint.style.display = remaining === 0 ? 'none' : 'block';
+
+    let res = null;
+    if (done) {
+      res = compute();
+      document.querySelectorAll('.res-node').forEach(n => {
+        const i = +n.dataset.i;
+        const hit = res.top.includes(i);
+        n.classList.toggle('hit', hit);
+        n.style.setProperty('--hitc', hit ? TYPES[i].color : '');
+        n.querySelector('.sc').textContent = (res.s[i] >= 0 ? '+' : '') + res.s[i];
+      });
+      // 高亮最高分的卡片
+      document.querySelectorAll('.score-chip').forEach((chip, i) => {
+        const w = res.top.includes(i);
+        chip.classList.toggle('win', w);
+        chip.style.setProperty('--chipc', w ? TYPES[i].color : '');
+      });
+      // 摘要
+      const sb = document.getElementById('s-big');
+      const sd = document.getElementById('s-desc');
+      if (res.top.length === 1) {
+        const t = TYPES[res.top[0]];
+        sb.innerHTML = `<span class="dot" style="background:${t.color}"></span> ${t.name}`;
+        sd.textContent = '相对平均而言，' + t.desc;
+      } else {
+        sb.textContent = '偏好均衡，主推 ' + res.top.map(i => TYPES[i].name).join(' 与 ');
+        sd.textContent = '你的偏好比较平均，最突出的是这两种，可以都试试。';
+      }
+      document.getElementById('summary').style.display = 'block';
+    }
+    drawLinks(res);
+  }
+
+  function drawLinks(res) {
+    const svg = document.getElementById('links');
+    const flow = document.getElementById('flow');
+    const fr = flow.getBoundingClientRect();
+    svg.setAttribute('width', fr.width);
+    svg.setAttribute('height', fr.height);
+    svg.setAttribute('viewBox', `0 0 ${fr.width} ${fr.height}`);
+
+    // 依次收集：已选问题的按钮，以及（唯一命中时）结果节点
+    const nodes = [];
+    for (let qi = 0; qi < QUESTIONS.length; qi++) {
+      const k = sel['Q' + qi];
+      if (!k) continue;
+      const btn = document.querySelector(`.opt[data-q="${qi}"][data-k="${k}"]`);
+      if (btn) nodes.push(btn);
+    }
+    if (res && res.top.length === 1) {
+      const win = document.querySelector('.res-node.hit');
+      if (win) nodes.push(win);
+    }
+
+    let paths = '';
+    for (let i = 0; i + 1 < nodes.length; i++) {
+      const A = nodes[i].getBoundingClientRect();
+      const B = nodes[i + 1].getBoundingClientRect();
+      const x1 = A.right - fr.left, y1 = A.top - fr.top + A.height / 2;
+      const x2 = B.left  - fr.left, y2 = B.top  - fr.top + B.height / 2;
+      const dx = x2 - x1;
+      const d = `M ${x1} ${y1} C ${x1 + dx * 0.5} ${y1}, ${x2 - dx * 0.5} ${y2}, ${x2} ${y2}`;
+      const isFinal = res && res.top.length === 1 && (i + 2 === nodes.length);
+      const color = isFinal ? TYPES[res.top[0]].color : 'var(--link)';
+      const cls = 'on' + (isFinal ? ' final dash' : '');
+      paths += `<path class="${cls}" d="${d}" stroke="${color}"/>`;
+    }
+    svg.innerHTML = paths;
+  }
+
+  function resetAll() {
+    for (const k in sel) delete sel[k];
+    document.getElementById('summary').style.display = 'none';
+    render();
+    document.querySelectorAll('.res-node').forEach(n => {
+      n.classList.remove('hit'); n.style.setProperty('--hitc', '');
+      n.querySelector('.sc').textContent = '—';
+    });
+    redraw();
+  }
+
+  render();
+  window.addEventListener('resize', () => drawLinks(allDone() ? compute() : null));
+</script>
+</body>
+</html>
